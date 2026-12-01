@@ -1,0 +1,10 @@
+{
+  "name": "dataset-merge-dedupe",
+  "version": "0.1.0",
+  "description": "Merge, dedupe, filter and transform Apify datasets, CSV and JSON files; only-new-items mode; CSV/XLSX export",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": { "start": "node src/main.js", "test": "node test/run-tests.js" },
+  "license": "Apache-2.0",
+  "dependencies": { "apify": "^3.8.0", "csv-parse": "^5.6.0", "csv-stringify": "^6.5.2", "exceljs": "^4.4.0" }
+}

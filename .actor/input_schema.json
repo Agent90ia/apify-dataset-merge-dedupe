@@ -1,0 +1,225 @@
+{
+  "title": "Dataset Merge, Dedupe & Transform",
+  "type": "object",
+  "schemaVersion": 1,
+  "description": "Combine datasets and files, remove duplicates, reshape the columns and (optionally) return only items you have not seen in a previous run.",
+  "properties": {
+    "datasetIds": {
+      "title": "Apify dataset IDs or names",
+      "type": "array",
+      "description": "Datasets to merge (for example the default dataset of other Actor runs). Order is kept: with 'keep first' the earliest source wins.",
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ]
+    },
+    "sourceUrls": {
+      "title": "CSV / JSON file URLs",
+      "type": "array",
+      "description": "Public links to CSV, TSV, JSON (array), or JSON Lines files. Format is detected automatically. Only the URLs you list are downloaded.",
+      "editor": "requestListSources",
+      "prefill": [
+        {
+          "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+        }
+      ]
+    },
+    "jsonPath": {
+      "title": "JSON path to the list (optional)",
+      "type": "string",
+      "description": "For JSON files whose items are nested, e.g. 'data.results'. Empty = auto-detect.",
+      "editor": "textfield"
+    },
+    "csvDelimiter": {
+      "title": "CSV delimiter (optional)",
+      "type": "string",
+      "description": "Leave empty to auto-detect among , ; tab |.",
+      "editor": "textfield"
+    },
+    "csvInferTypes": {
+      "title": "Convert numbers and booleans in CSV",
+      "type": "boolean",
+      "description": "Turn '42' into a number and 'true' into a boolean. Values with leading zeros (e.g. '007') stay text. Empty cells become null.",
+      "default": true
+    },
+    "dedupeFields": {
+      "title": "Dedupe by these fields",
+      "type": "array",
+      "description": "Items with the same values in ALL these fields are duplicates. Use dot notation for nested fields (e.g. 'address.city'). Empty list = compare whole items.",
+      "editor": "stringList",
+      "prefill": [
+        "Symbol"
+      ]
+    },
+    "dedupeTrim": {
+      "title": "Ignore extra spaces when comparing",
+      "type": "boolean",
+      "default": true,
+      "description": "Remove leading and trailing spaces from the dedupe fields before comparing them."
+    },
+    "dedupeIgnoreCase": {
+      "title": "Ignore upper/lower case when comparing",
+      "type": "boolean",
+      "default": true,
+      "description": "Treat 'ABC' and 'abc' as the same value when looking for duplicates."
+    },
+    "keepItemsWithEmptyKey": {
+      "title": "Keep items whose dedupe fields are all empty",
+      "type": "boolean",
+      "description": "On: such items are never treated as duplicates of each other. Off: they all collapse into one.",
+      "default": true
+    },
+    "keepStrategy": {
+      "title": "Which duplicate to keep",
+      "type": "string",
+      "enum": [
+        "first",
+        "last",
+        "mostComplete"
+      ],
+      "enumTitles": [
+        "First seen",
+        "Last seen",
+        "Most complete (most non-empty fields)"
+      ],
+      "default": "first",
+      "editor": "select",
+      "description": "When duplicates are found: keep the first one seen, the last one seen, or the one with the most non-empty fields."
+    },
+    "onlyNewItems": {
+      "title": "Output only items not seen in previous runs",
+      "type": "boolean",
+      "description": "Remembers the dedupe keys of everything already output (stored in a named key-value store in YOUR account) and returns only new ones. Perfect for scheduled monitoring.",
+      "default": false
+    },
+    "stateKey": {
+      "title": "State name",
+      "type": "string",
+      "description": "Separate memory per use case. Use different names for different jobs.",
+      "default": "default",
+      "editor": "textfield"
+    },
+    "updateState": {
+      "title": "Remember this run's items",
+      "type": "boolean",
+      "description": "Turn off for a dry run that does not change the stored memory.",
+      "default": true
+    },
+    "filters": {
+      "title": "Filters",
+      "type": "array",
+      "description": "Array of {\"field\":\"price\",\"op\":\"gte\",\"value\":10}. Operators: eq, neq, contains, notContains, startsWith, gt, gte, lt, lte, regex, in, exists, notExists.",
+      "editor": "json",
+      "prefill": []
+    },
+    "filterMode": {
+      "title": "Filter mode",
+      "type": "string",
+      "enum": [
+        "all",
+        "any"
+      ],
+      "enumTitles": [
+        "All filters must match",
+        "Any filter may match"
+      ],
+      "default": "all",
+      "editor": "select",
+      "description": "With several filters: 'all' keeps items that match every filter, 'any' keeps items that match at least one."
+    },
+    "includeFields": {
+      "title": "Keep only these fields",
+      "type": "array",
+      "description": "Output column order. Empty = keep all fields.",
+      "editor": "stringList"
+    },
+    "excludeFields": {
+      "title": "Remove these fields",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Fields to remove from every output item. Applied after the filters."
+    },
+    "renameFields": {
+      "title": "Rename fields",
+      "type": "object",
+      "description": "{\"oldName\":\"newName\"}. Applied after filtering and deduping, so use the original names above.",
+      "editor": "json",
+      "prefill": {}
+    },
+    "flattenNested": {
+      "title": "Flatten nested objects",
+      "type": "boolean",
+      "description": "{address:{city:'X'}} becomes 'address.city'. Recommended for CSV/XLSX.",
+      "default": false
+    },
+    "trimStrings": {
+      "title": "Trim text values",
+      "type": "boolean",
+      "default": false,
+      "description": "Remove leading and trailing spaces from all text values in each item."
+    },
+    "addSourceField": {
+      "title": "Add source columns",
+      "type": "boolean",
+      "description": "Adds _source and _sourceIndex so you can see where each kept item came from.",
+      "default": false
+    },
+    "sortBy": {
+      "title": "Sort by field (optional)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Field name used to sort the output. Leave empty to keep the input order."
+    },
+    "sortOrder": {
+      "title": "Sort order",
+      "type": "string",
+      "enum": [
+        "asc",
+        "desc"
+      ],
+      "default": "asc",
+      "editor": "select",
+      "description": "Ascending or descending order, used only when 'Sort by field' is set."
+    },
+    "exportFormats": {
+      "title": "Extra export files",
+      "type": "array",
+      "description": "Also write OUTPUT.csv and/or OUTPUT.xlsx to the run's key-value store.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "xlsx"
+        ],
+        "enumTitles": [
+          "CSV",
+          "Excel (XLSX)"
+        ]
+      },
+      "default": []
+    },
+    "maxItems": {
+      "title": "Max output items (0 = unlimited)",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "description": "Stop after this many output items. 0 means no limit. Only the items returned (and charged) count."
+    },
+    "maxItemsPerSource": {
+      "title": "Max items read per source (0 = all)",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "description": "Read at most this many items from each dataset or file. 0 reads everything."
+    },
+    "maxFileSizeMB": {
+      "title": "Max file size (MB)",
+      "type": "integer",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 500,
+      "description": "Skip any URL source larger than this size, to protect memory and compute cost."
+    }
+  }
+}

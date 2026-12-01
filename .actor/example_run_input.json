@@ -1,0 +1,4 @@
+{
+  "body": "{\n  \"sourceUrls\": [\n    {\n      \"url\": \"https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv\"\n    }\n  ],\n  \"dedupeFields\": [\n    \"Symbol\"\n  ]\n}",
+  "contentType": "application/json"
+}

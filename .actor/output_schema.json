@@ -1,0 +1,24 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of Dataset Merge, Dedupe & Transform",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Merged items",
+      "description": "Merged, deduplicated and transformed items.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=results"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run summary",
+      "description": "Counts per source: read, filtered out, duplicates, already seen, output; export links.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "files": {
+      "type": "string",
+      "title": "Exported files (CSV/XLSX)",
+      "description": "OUTPUT.csv and OUTPUT.xlsx when export formats are selected.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}

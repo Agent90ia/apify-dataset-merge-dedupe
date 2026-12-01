@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "name": "dataset-merge-dedupe",
+  "title": "Merge & Dedupe Datasets - CSV to XLSX, JSON, Only New Items",
+  "description": "Merge datasets, dedupe dataset rows by chosen fields, filter and rename columns, keep only new items. CSV to XLSX, JSON to CSV. Pay per item.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "results": {
+          "title": "Merged items",
+          "transformation": {
+            "limit": 1000
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  },
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "AUTOMATION"
+  ],
+  "output": "./output_schema.json"
+}
